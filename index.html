@@ -1067,7 +1067,9 @@ h2{font-size:1.25rem;font-weight:600}
         salida.push({
           shopify: { ...(r.producto ? { id: String(r.producto) } : {}), color, sku: as[0].sku },
           filtro: m.linea.filtro, linea: m.linea.linea,
-          nombre: r.nombre + " " + color, modelo: r.nombre, color,
+          nombre: r.nombre + " " + color, modelo: r.nombre,
+          ...(m.estilo ? { estilo: m.estilo } : {}), ...(m.genero ? { genero: m.genero } : {}),     // el admin los trae ya puestos
+          color,
           precio: precios.length ? Math.min(...precios) : null,
           tallas: rango ? [nums[0], nums[nums.length - 1]] : tallas,
           ...(agotadas.length ? { agotadas } : {}),
@@ -1159,13 +1161,20 @@ h2{font-size:1.25rem;font-weight:600}
     codigo: ["codigo de barras", "codigo barras", "codigo"],
     sku: ["sku"], stock: ["stock", "cantidad"],
     costo: ["costo neto", "costo (sin igv)", "costo"],
-    precio: ["precio unitario", "precio (con igv)", "precio"]
+    precio: ["precio unitario", "precio (con igv)", "precio"],
+    estilo: ["estilo"], genero: ["genero"]          // opcionales: pasan al catálogo (Pendientes)
   };
+  // Género de la plantilla (lista Mujer / Hombre / Unisex) → como lo guarda el catálogo
+  const GENEROS_NM = { mujer: "mujer", hombre: "hombre", unisex: "unisex" };
   function leerNuevos(filas) {
     let fila = -1, col = {};
     for (let i = 0; i < Math.min(filas.length, 30); i++) {
       const h = (filas[i] || []).map((x) => norm(valor(x)));
-      const busca = (nombres) => { for (const n of nombres) { const j = h.findIndex((x) => x === n || x.startsWith(n + " ")); if (j >= 0) return j; } return -1; };
+      const busca = (nombres) => {
+        for (const n of nombres) { const j = h.indexOf(n); if (j >= 0) return j; }                 // primero el encabezado exacto
+        for (const n of nombres) { const j = h.findIndex((x) => x.startsWith(n + " ") && x !== "nombre completo"); if (j >= 0) return j; }
+        return -1;
+      };
       if (busca(COLUMNAS_NM.nombre) >= 0 && (busca(COLUMNAS_NM.talla) >= 0 || busca(COLUMNAS_NM.variante) >= 0)) {
         fila = i;
         Object.keys(COLUMNAS_NM).forEach((k) => { col[k] = busca(COLUMNAS_NM[k]); });
@@ -1187,10 +1196,12 @@ h2{font-size:1.25rem;font-weight:600}
         color = color || c; talla = talla || t;
       }
       const k = norm(nombre);
-      if (!porModelo.has(k)) porModelo.set(k, { nombre, tipos: new Set(), marcas: new Set(), variantes: [], errores: [] });
+      if (!porModelo.has(k)) porModelo.set(k, { nombre, tipos: new Set(), marcas: new Set(), estilos: new Set(), generos: new Set(), variantes: [], errores: [] });
       const m = porModelo.get(k);
       if (celda(r, "tipo")) m.tipos.add(celda(r, "tipo"));
       if (celda(r, "marca")) m.marcas.add(celda(r, "marca"));
+      if (celda(r, "estilo")) m.estilos.add(celda(r, "estilo"));
+      if (celda(r, "genero")) m.generos.add(celda(r, "genero"));
       m.variantes.push({
         filaExcel: fila + i + 2, color, talla,
         codigo: celda(r, "codigo"), sku: celda(r, "sku"),
@@ -1249,6 +1260,14 @@ h2{font-size:1.25rem;font-weight:600}
       if (!m.tipo) m.errores.push("Falta el tipo (Zapatillas, Botines…).");
       if (m.tipos.size > 1) m.errores.push("Tiene tipos distintos en sus filas: " + [...m.tipos].join(", ") + ".");
       if (m.marcas.size > 1) m.errores.push("Tiene marcas distintas en sus filas: " + [...m.marcas].join(", ") + ".");
+      // Estilo y género (opcionales): uno por modelo; el género solo Mujer, Hombre o Unisex
+      m.estilo = [...m.estilos][0] || "";
+      if (m.estilos.size > 1) m.errores.push("Tiene estilos distintos en sus filas: " + [...m.estilos].join(", ") + ".");
+      const generos = [...m.generos];
+      m.genero = generos.length ? GENEROS_NM[norm(generos[0])] || "" : "";
+      const malos = generos.filter((g) => !GENEROS_NM[norm(g)]);
+      if (malos.length) m.errores.push("Género no válido (" + malos.join(", ") + "): usa Mujer, Hombre o Unisex.");
+      else if (new Set(generos.map(norm)).size > 1) m.errores.push("Tiene géneros distintos en sus filas: " + generos.join(", ") + ".");
       const ya = existentes.get(norm(m.nombre));
       m.existe = !!ya;
       const vistos = new Set();
@@ -1315,7 +1334,7 @@ h2{font-size:1.25rem;font-weight:600}
         : m.existe ? "Ya existe: se agregan " + plural(m.nuevas.length, "color/talla nuevo", "colores/tallas nuevos")
         : "Modelo nuevo: listo para crear";
       return `<div class="nm-modelo${m.errores.length ? " malo" : m.nada ? " nada" : ""}">
-        <div class="nm-cab"><b>${esc(m.nombre)}</b><span>${esc([m.tipo, m.marca].filter(Boolean).join(" · "))}${m.tipo || m.marca ? " · " : ""}${plural(colores.length, "color", "colores")} · ${plural(pares(m.nuevas || m.variantes), "par", "pares")}</span>
+        <div class="nm-cab"><b>${esc(m.nombre)}</b><span>${esc([m.tipo, m.marca, m.estilo, { mujer: "Mujer", hombre: "Hombre", unisex: "Unisex" }[m.genero]].filter(Boolean).join(" · "))}${m.tipo || m.marca || m.estilo || m.genero ? " · " : ""}${plural(colores.length, "color", "colores")} · ${plural(pares(m.nuevas || m.variantes), "par", "pares")}</span>
           <span class="nm-est">${estado}</span></div>
         ${m.errores.length ? `<ul class="nm-errores">${m.errores.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
         <div class="nm-colores">${colores.map(([c, vs]) => `<div class="nm-color"><b>${esc(c)}</b>

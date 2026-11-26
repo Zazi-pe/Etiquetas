@@ -2,7 +2,8 @@
 Arriba de cada columna: si es obligatoria u opcional y para qué sirve, como la plantilla de Bsale.
 Solo usa la biblioteca estándar de Python:  python3 plantillas/crear-plantilla-nuevos-modelos.py
 Con filas ya llenas (para preparar una carga):  python3 plantillas/crear-plantilla-nuevos-modelos.py filas.json salida.xlsx
-(filas.json = lista de filas [Tipo, Nombre, Marca, Color, Talla, Código, SKU, Stock, Costo, Precio]; van en negro, sin ejemplos)
+(filas.json = lista de filas [Tipo, Nombre, Marca, Color, Talla, Código, SKU, Stock, Costo, Precio] y, opcionales, Estilo y Género;
+ van en negro, sin ejemplos. El Nombre completo siempre se arma con una fórmula.)
 """
 import zipfile, os, sys, json
 from xml.sax.saxutils import escape
@@ -35,18 +36,31 @@ COLUMNAS = [
      "Lo que costó un par, sin IGV. Ej.: si costó S/ 70.00 con IGV, escribe 59.32."),
     ("Precio", 11, "Obligatorio",
      "Precio de venta de un par, con IGV, como se cobra al cliente. Ej.: 69.90."),
+    ("Estilo", 13, "Opcional",
+     "El estilo del modelo. Ej.: Deportiva, Running, Urbana. Va en el nombre completo y en el catálogo. Igual en todas las filas del modelo."),
+    ("Género", 11, "Opcional",
+     "Elige de la lista: Mujer, Hombre o Unisex (unisex sale al filtrar mujer y al filtrar hombre). No va en el nombre. Igual en todas las filas del modelo."),
+    ("Nombre completo", 34, "Opcional",
+     "Se arma solo: Nombre + Estilo + Color. Puedes cambiarlo. Es solo referencia; todavía no se usa en ningún lado."),
 ]
+GENEROS = ["Mujer", "Hombre", "Unisex"]
+I_COMPLETO = len(COLUMNAS) - 1                   # la última columna es la fórmula del nombre completo
+FILAS_FORMULA = 500                              # filas (desde la 7) que traen la fórmula del nombre completo
 EJEMPLOS = [
-    ["Zapatillas", "Ejemplo Modelo", "SHA", "Negro", 35, "", "", 2, 38, 69.9],
-    ["Zapatillas", "Ejemplo Modelo", "SHA", "Negro", 36, "", "", 3, 38, 69.9],
-    ["Zapatillas", "Ejemplo Modelo", "SHA", "Blanco", 35, "", "", "", 38, 69.9],
+    ["Zapatillas", "Ejemplo Anda D268", "ANDA", "Blanco Verde", 35, "", "", 2, 44.92, 69.9, "Deportiva", "Mujer"],
+    ["Zapatillas", "Ejemplo Anda D268", "ANDA", "Blanco Verde", 36, "", "", 3, 44.92, 69.9, "Deportiva", "Mujer"],
+    ["Zapatillas", "Ejemplo Anda D268", "ANDA", "Negro", 35, "", "", "", 44.92, 69.9, "Deportiva", "Mujer"],
 ]
 TITULO = "Nuevos modelos para Shopify (ZAZI)"
 INSTRUCCIONES = ("Instrucciones: una fila por cada color y talla de un modelo. Llena desde la fila 7, debajo de los nombres "
-                 "de las columnas. Los modelos que ya existen en Shopify no se crean (su stock se agrega por otro lado).")
+                 "de las columnas. Los modelos que ya existen en Shopify no se crean (su stock se agrega por otro lado).\n"
+                 "Orden del nombre: Marca + Nombre (si tiene) + Código + Estilo + Color (el género no va en el nombre). "
+                 "En la columna Nombre va solo Marca + Nombre (si tiene) + Código, ej.: Anda D268; el color y el estilo van en sus columnas. "
+                 "Nombre completo de ejemplo: Anda D268 Deportiva Blanco Verde.")
 AVISO = "Las filas cuyo nombre empieza con \"Ejemplo\" no se cargan. Puedes borrarlas o escribir encima."
 N = len(COLUMNAS)
-L = [chr(65 + i) for i in range(N)]             # A..J
+L = [chr(65 + i) for i in range(N)]             # A..M
+C = {c[0]: L[i] for i, c in enumerate(COLUMNAS)}   # letra de cada columna por su nombre
 
 # Estilos: 0 normal, 1 título, 2 instrucciones, 3 aviso, 4 obligatorio, 5 opcional, 6 descripción, 7 encabezado, 8 ejemplo, 9 ejemplo con 2 decimales
 ESTILOS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -87,6 +101,11 @@ ESTILOS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </cellXfs>
 </styleSheet>"""
 
+def formula_completo(n, estilo):
+    # Nombre + Estilo + Color, sin espacios de más si falta alguno
+    f = f'TRIM({C["Nombre"]}{n}&" "&{C["Estilo"]}{n}&" "&{C["Color"]}{n})'
+    return f'<c r="{L[I_COMPLETO]}{n}" s="{estilo}" t="str"><f>{escape(f)}</f></c>'
+
 def celda(ref, valor, estilo):
     if valor == "" or valor is None:
         return f'<c r="{ref}" s="{estilo}"/>'
@@ -100,19 +119,18 @@ def fila(n, celdas, alto=None):
     filas.append(f'<row r="{n}"{a}>' + "".join(celdas) + "</row>")
 
 fila(1, [celda("A1", TITULO, 1)], 24)
-fila(2, [celda("A2", INSTRUCCIONES, 2)], 32)
+fila(2, [celda("A2", INSTRUCCIONES, 2)], 64)
 fila(3, [celda("A3", AVISO if FILAS is None else "Completa Stock, Costo y Precio de cada fila. Deja vacíos el código de barras y el SKU para que se generen.", 3)])
 fila(4, [celda(f"{L[i]}4", c[2], 4 if c[2] == "Obligatorio" else 5) for i, c in enumerate(COLUMNAS)], 30)
 fila(5, [celda(f"{L[i]}5", c[3], 6) for i, c in enumerate(COLUMNAS)], 112)
 fila(6, [celda(f"{L[i]}6", c[0], 7) for i, c in enumerate(COLUMNAS)], 20)
-if FILAS is None:
-    for j, e in enumerate(EJEMPLOS):
-        n = 7 + j
-        fila(n, [celda(f"{L[i]}{n}", v, 9 if i in (8, 9) and v != "" else 8) for i, v in enumerate(e)])
-else:
-    for j, e in enumerate(FILAS):
-        n = 7 + j
-        fila(n, [celda(f"{L[i]}{n}", v, 0) for i, v in enumerate(e)])
+datos = EJEMPLOS if FILAS is None else FILAS
+for j in range(max(FILAS_FORMULA, len(datos))):
+    n = 7 + j
+    e = (list(datos[j]) + [""] * N)[:I_COMPLETO] if j < len(datos) else []
+    ejemplo = FILAS is None and j < len(datos)
+    celdas = [celda(f"{L[i]}{n}", v, (9 if i in (8, 9) and v != "" else 8) if ejemplo else 0) for i, v in enumerate(e)]
+    fila(n, celdas + [formula_completo(n, 8 if ejemplo else 0)])
 
 hoja = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
@@ -121,6 +139,7 @@ hoja = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cols>{"".join(f'<col min="{i+1}" max="{i+1}" width="{c[1]}" customWidth="1"/>' for i, c in enumerate(COLUMNAS))}</cols>
 <sheetData>{"".join(filas)}</sheetData>
 <mergeCells count="3"><mergeCell ref="A1:{L[-1]}1"/><mergeCell ref="A2:{L[-1]}2"/><mergeCell ref="A3:{L[-1]}3"/></mergeCells>
+<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="stop" errorTitle="Género" error="Elige Mujer, Hombre o Unisex." sqref="{C["Género"]}7:{C["Género"]}{6 + max(FILAS_FORMULA, 1000)}"><formula1>"{",".join(GENEROS)}"</formula1></dataValidation></dataValidations>
 <pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
 </worksheet>"""
 
@@ -140,6 +159,7 @@ ARCHIVOS = {
     "xl/workbook.xml": """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <sheets><sheet name="Nuevos modelos" sheetId="1" r:id="rId1"/></sheets>
+<calcPr calcId="0" fullCalcOnLoad="1"/>
 </workbook>""",
     "xl/_rels/workbook.xml.rels": """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
