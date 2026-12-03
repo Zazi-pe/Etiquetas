@@ -37,11 +37,11 @@ COLUMNAS = [
     ("Precio", 11, "Obligatorio",
      "Precio de venta de un par, con IGV, como se cobra al cliente. Ej.: 69.90."),
     ("Estilo", 13, "Opcional",
-     "El estilo del modelo. Ej.: Deportiva, Running, Urbana. Va en el nombre completo y en el catálogo. Igual en todas las filas del modelo."),
+     "El estilo del modelo. Ej.: Deportiva, Running, Urbana. Va al catálogo (no va en el nombre). Igual en todas las filas del modelo."),
     ("Género", 11, "Opcional",
      "Elige de la lista: Mujer, Hombre o Unisex (unisex sale al filtrar mujer y al filtrar hombre). No va en el nombre. Igual en todas las filas del modelo."),
     ("Nombre completo", 34, "Opcional",
-     "Se arma solo: Nombre + Estilo + Color. Puedes cambiarlo. Es solo referencia; todavía no se usa en ningún lado."),
+     "Se arma solo: Nombre + Color. Puedes cambiarlo. Es solo referencia; esta página no lo lee."),
 ]
 GENEROS = ["Mujer", "Hombre", "Unisex"]
 I_COMPLETO = len(COLUMNAS) - 1                   # la última columna es la fórmula del nombre completo
@@ -54,9 +54,9 @@ EJEMPLOS = [
 TITULO = "Nuevos modelos para Shopify (ZAZI)"
 INSTRUCCIONES = ("Instrucciones: una fila por cada color y talla de un modelo. Llena desde la fila 7, debajo de los nombres "
                  "de las columnas. Los modelos que ya existen en Shopify no se crean (su stock se agrega por otro lado).\n"
-                 "Orden del nombre: Marca + Nombre (si tiene) + Código + Estilo + Color (el género no va en el nombre). "
+                 "Orden del nombre: Marca + Nombre (si tiene) + Código + Color (el estilo y el género no van en el nombre). "
                  "En la columna Nombre va solo Marca + Nombre (si tiene) + Código, ej.: Anda D268; el color y el estilo van en sus columnas. "
-                 "Nombre completo de ejemplo: Anda D268 Deportiva Blanco Verde.")
+                 "Nombre completo de ejemplo: Anda D268 Blanco Verde.")
 AVISO = "Las filas cuyo nombre empieza con \"Ejemplo\" no se cargan. Puedes borrarlas o escribir encima."
 N = len(COLUMNAS)
 L = [chr(65 + i) for i in range(N)]             # A..M
@@ -102,8 +102,8 @@ ESTILOS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </styleSheet>"""
 
 def formula_completo(n, estilo):
-    # Nombre + Estilo + Color, sin espacios de más si falta alguno
-    f = f'TRIM({C["Nombre"]}{n}&" "&{C["Estilo"]}{n}&" "&{C["Color"]}{n})'
+    # Nombre + Color (orden de Stefano, 27 nov), sin espacios de más si falta alguno
+    f = f'TRIM({C["Nombre"]}{n}&" "&{C["Color"]}{n})'
     return f'<c r="{L[I_COMPLETO]}{n}" s="{estilo}" t="str"><f>{escape(f)}</f></c>'
 
 def celda(ref, valor, estilo):
