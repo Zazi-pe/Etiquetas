@@ -387,7 +387,7 @@ h2{font-size:1.25rem;font-weight:600}
   const norm = (t) => String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
   /* ---------- Conexión con Shopify (worker de Cloudflare) ---------- */
-  const WORKER = "https://zazi-shopify.stefanoportalatinotapia.workers.dev";
+  const WORKER = "https://zazi-shopify.zazi-pe.workers.dev";
   const CLAVE_LOCAL = "zazi-etiquetas-clave";
   let clave = "";
   try { clave = localStorage.getItem(CLAVE_LOCAL) || ""; } catch (e) { /* sin almacenamiento */ }

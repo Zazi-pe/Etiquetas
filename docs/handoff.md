@@ -36,7 +36,7 @@ It replaces the Nov 6 chat handoff. Other ZAZI projects have their own handoffs;
 | Piece | Where | Status |
 |---|---|---|
 | Label page | https://zazi-pe.github.io/Etiquetas/ (repo `Zazi-pe/Etiquetas`, file `index.html`). The repo also has `README.md`, `CLAUDE.md`, `docs/handoff.md` and `worker/` | Live. Two sections at the top: **Imprimir etiquetas** (reads Shopify through the worker; Stefano confirmed it works) and **Nuevos modelos** (built Nov 18, section 4) |
-| Worker (Shopify bridge) | https://zazi-shopify.stefanoportalatinotapia.workers.dev (Cloudflare, free plan; the old `zazi-bsale` worker renamed). Code: `worker/zazi-worker.js` | **Version 6** deployed Nov 19 (adds `POST /crear`, access-denied retry, `permisos` in `/diagnostico`); tested live |
+| Worker (Shopify bridge) | https://zazi-shopify.zazi-pe.workers.dev (Cloudflare, free plan; the old `zazi-bsale` worker renamed). Code: `worker/zazi-worker.js` | **Version 6** deployed Nov 19 (adds `POST /crear`, access-denied retry, `permisos` in `/diagnostico`); tested live |
 | KV storage | namespace `zazi-catalogo`, bound as `CATALOGO` | Working (keys `catalogo` and the cached token, `token-shopify-v6` since version 6) |
 | Nightly refresh | Cron `0 8 * * *` (3 a.m. Lima) | Kept from the Bsale worker; check Settings → Triggers if refreshes look stale |
 | Webhooks | Shopify `PRODUCTS_CREATE`, `PRODUCTS_UPDATE`, `PRODUCTS_DELETE` → `…/shopify/webhook` | **Registered Nov 18** (confirmed via `GET /webhooks`). A live test (rename a product, reload without Actualizar) is still to do |
@@ -229,4 +229,4 @@ Siblings in `~/ClaudeCode/Zazi-pe/`, each with its own `CLAUDE.md` and handoff. 
 - **zazi-separaciones:** the old "Separaciones" tile in Shopify POS, retired once staff use ZAZI POS.
 - **Ads:** Meta ads that send customers to WhatsApp; new arrivals loaded here are what the ads promote.
 - **Sign-in (Stefano, Dec 2):** ZAZI is moving to **Cloudflare Access** (per-person email code) as the sign-in method for tools that change Shopify or read private data. This page's shared key (`CLAVE`) still works as is; don't add new shared keys, and keep the security point in mind when new stock tools are planned.
-- **Never change the Cloudflare account's `workers.dev` subdomain:** this page's `WORKER` address depends on it (ZAZI POS lives on the same account).
+- **Don't change the Cloudflare account's `workers.dev` subdomain again without Stefano** (renamed to `zazi-pe` on Dec 3; it moves every worker's address: the labels page's `WORKER`, the Shopify webhooks and `ENVIOS_URL` must follow).
