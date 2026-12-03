@@ -9,7 +9,8 @@ Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with two
 ## Business context
 - ZAZI is a shoe store in Lima, Peru (SP SHOP S.A.C.). Stefano is a backend developer who works there; his mother heads the business, so he doesn't control every decision.
 - Inventory moved from BoxHero to Bsale, and in Nov 2026 from Bsale to **Shopify** (Bsale is being shut off). All barcodes and SKUs were migrated unchanged. One Shopify product = one model with all its colors; one variant = color + size (options "Color" and "Talla"). One location. Shopify doesn't generate SKUs or barcodes; the Nuevos modelos tool does (EAN-13 starting with `20`, used as both barcode and SKU) when the sheet leaves them empty.
-- This page prints thermal labels for Shopify variants, copying Stefano's BoxHero design, and creates new models in Shopify ("Nuevos modelos"). The catalog repos `Zazi` and `Zazi-Modelos` (siblings in `~/ClaudeCode/Zazi-pe/`) read price and stock from Shopify. Next: a separate stock upload tool, and loading New Athletic and I-RUN shipments (handoff, section 7).
+- This page prints thermal labels for Shopify variants, copying Stefano's BoxHero design, and creates new models in Shopify ("Nuevos modelos"). Next: a separate stock upload tool, and loading New Athletic and I-RUN shipments (handoff, section 7).
+- Other ZAZI projects (siblings in `~/ClaudeCode/Zazi-pe/`, each with its own `CLAUDE.md` and handoff; handoff section 8 has the logistics): `Zazi` and `Zazi-Modelos` (catalog sites; they read Shopify and receive `pendientes.json` from Nuevos modelos), `zazi-pos` (ZAZI POS: our own point of sale with its own worker and Shopify app; a stock count "Recuento" and possibly one ZAZI platform are planned there), `zazi-separaciones` (old POS tile, being retired) and `Ads` (Meta ads).
 
 ## How Stefano works
 - He writes in English. All user-facing copy is Spanish (Peru). Code identifiers and comments are in Spanish.
@@ -34,8 +35,10 @@ Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with two
 - **Nuevos modelos:** one row per color and size (Bsale-style sheet; Bsale's template also works). Empty barcode/SKU → generated; filled → used as given. Empty stock → 0. Costo without IGV. Optionally the created models go to a catalog's `pendientes.json` (one per model + color, written with the admin's GitHub token) for the catalog admin to publish with photo and swatch. **A model that already exists in Shopify only gets its missing colors/sizes added** (existing variants are never edited, their stock never changes; a new row's price must match the model's price in Shopify or nothing is added); adding stock to existing sizes will be a separate tool. Read Excel cells raw so long numeric codes stay exact.
 
 ## Critical rules
-- **Model naming order (Stefano, Nov 26):** full name = Marca + Nombre (if it has one) + Código + Estilo + Color (e.g. "Anda D268 Deportiva Blanco Verde"); never the gender (it's only a filter tag; `unisex` counts for Mujer and Hombre). Shopify's product name and the catalog `modelo` are the short form Marca + Nombre (if any) + Código ("Anda D268"). The full name is reference only for now; don't rename existing products.
+- **Model naming order (Stefano, Nov 27; replaces the Nov 26 order with Estilo):** full name = Marca + Nombre (if it has one) + Código + Color (e.g. "Anda D268 Blanco Verde"); never the gender (it's only a filter tag; `unisex` counts for Mujer and Hombre). Shopify's product name and the catalog `modelo` are the short form Marca + Nombre (if any) + Código ("Anda D268"). The catalogs show the full name to customers; don't rename existing Shopify products. The template's "Nombre completo" formula still includes Estilo (leftover, handoff top note).
 - **Never write token, key or secret values (SHOPIFY_CLIENT_SECRET, CLAVE) into any file.** The repo is public.
+- **Sign-in (Stefano, Dec 2): ZAZI is focusing on Cloudflare Access** (per-person email code) for tools that change Shopify or read private data. Don't add new shared keys or browser-stored tokens; the existing `CLAVE` stays until a replacement is agreed. New stock-changing tools may be built in ZAZI POS for that reason (handoff, section 7).
+- **Never change the Cloudflare account's `workers.dev` subdomain** (the `WORKER` address depends on it).
 - **Never call `POST /crear` (or anything else that creates or changes things in Shopify or GitHub) just to check something.** A check call once recreated a model Stefano had deleted. Check with `/diagnostico`, `/articulos`, the read-only Shopify connector, or a mocked worker.
 - Labels: each imported lot prints on its own (after Imprimir, the next import removes the printed lot).
 - Verify label changes the way the handoff describes: Playwright (Chromium) print to PDF, rasterize with `pdftoppm`, decode with `pyzbar` at 203 dpi.
@@ -49,5 +52,6 @@ Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with two
 2. Update the "last updated" date in the title.
 3. Move any new permanent rule into this `CLAUDE.md` as well.
 4. Never write secret values (tokens, keys, passwords).
-5. Commit with a descriptive message and push.
-6. Tell Stefano it's done, with a one-line summary of what changed, so he can start the next session.
+5. If something changed that other ZAZI projects need to know (e.g. how new models reach Shopify or the catalogs), add one or two lines to their handoff's "Other ZAZI projects" section, logistics only.
+6. Commit with a descriptive message and push.
+7. Tell Stefano it's done, with a one-line summary of what changed, so he can start the next session.
