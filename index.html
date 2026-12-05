@@ -148,6 +148,11 @@ h2{font-size:1.25rem;font-weight:600}
 .seccion{background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;margin:0 12px -1px 0;font-size:.9375rem;font-weight:600;color:var(--gris)}
 .seccion[aria-current="page"]{color:var(--tinta);border-bottom-color:var(--tinta)}
 
+/* ---------- Nuevos modelos: se usa en la plataforma ZAZI (Stefano, 5 dic). Aquí solo queda el aviso. ---------- */
+#nuevos > :not(:first-child):not(.nm-retirado){display:none !important}
+.nm-retirado{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:20px;border:1px solid var(--linea);border-radius:12px;background:#fff}
+.nm-retirado p{margin:0;max-width:60ch}
+.nm-retirado a{text-decoration:none}
 /* ---------- Nuevos modelos ---------- */
 .nm-modelo{border:1px solid var(--linea);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .nm-modelo.malo{border-color:#E8B4AF;background:#FDF6F5}
@@ -325,6 +330,10 @@ h2{font-size:1.25rem;font-weight:600}
   <div>
     <p class="migas">Shopify</p>
     <h1 id="t-nuevos">Nuevos modelos</h1>
+  </div>
+  <div class="nm-retirado">
+    <p><b>Nuevos modelos ahora está en la plataforma ZAZI.</b> Entra con tu correo, en Inventario → Nuevos modelos. Usa la misma plantilla y las mismas reglas.</p>
+    <a class="btn btn-negro" href="https://app-zazi.zazi-pe.workers.dev/#modelos">Abrir Nuevos modelos</a>
   </div>
   <p class="nota" id="nm-estado"></p>
 

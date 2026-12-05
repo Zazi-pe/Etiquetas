@@ -1,6 +1,6 @@
 # Etiquetas (label printing page for Shopify)
 
-Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with two sections: **Imprimir etiquetas** and **Nuevos modelos** (creates models in Shopify from an Excel)
+Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with **Imprimir etiquetas** and a **Nuevos modelos** tab that now only links to the ZAZI platform. **Moved (Stefano, Dec 5):** Nuevos modelos is now used only in the ZAZI platform (`app-zazi`, Inventario → Nuevos modelos, code in `zazi-pos`). This page's Nuevos modelos tab only shows a notice with a link; its old code is still in `index.html` but unreachable. Don't build on it; changes to Nuevos modelos go to `zazi-pos`.
 
 ## Start of every session
 1. Run `git pull` first.
