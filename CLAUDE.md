@@ -1,6 +1,6 @@
 # Etiquetas (label printing page for Shopify)
 
-Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with **Imprimir etiquetas** and a **Nuevos modelos** tab that now only links to the ZAZI platform. **Moved (Stefano, Dec 5):** Nuevos modelos is now used only in the ZAZI platform (`app-zazi`, Productos → Nuevo modelo, code in the `zazi-app` folder, repo `zazi-pos`). This page's Nuevos modelos tab only shows a notice with a link; its old code is still in `index.html` but unreachable. Don't build on it; changes to Nuevos modelos go to `zazi-app`.
+Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with **Imprimir etiquetas** and a **Nuevos modelos** tab that now only links to the ZAZI platform. **Moved (Stefano, Dec 5):** Nuevos modelos is now used only in the ZAZI platform (`app-zazi`, Productos → Nuevo modelo, code in the `zazi-app` folder, repo `zazi-app`). This page's Nuevos modelos tab only shows a notice with a link; its old code is still in `index.html` but unreachable. Don't build on it; changes to Nuevos modelos go to `zazi-app`.
 
 ## Start of every session
 1. Run `git pull` first.
@@ -10,7 +10,7 @@ Page: https://zazi-pe.github.io/Etiquetas/ · Single file: `index.html` with **I
 - ZAZI is a shoe store in Lima, Peru (SP SHOP S.A.C.). Stefano is a backend developer who works there; his mother heads the business, so he doesn't control every decision.
 - Inventory moved from BoxHero to Bsale, and in Nov 2026 from Bsale to **Shopify** (Bsale is being shut off). All barcodes and SKUs were migrated unchanged. One Shopify product = one model with all its colors; one variant = color + size (options "Color" and "Talla"). One location. Shopify doesn't generate SKUs or barcodes; the Nuevos modelos tool does (EAN-13 starting with `20`, used as both barcode and SKU) when the sheet leaves them empty.
 - This page prints thermal labels for Shopify variants, copying Stefano's BoxHero design, and creates new models in Shopify ("Nuevos modelos"). Next: a separate stock upload tool, and loading New Athletic and I-RUN shipments (handoff, section 7).
-- Other ZAZI projects (siblings in `~/ClaudeCode/Zazi-pe/`, each with its own `CLAUDE.md` and handoff; handoff section 8 has the logistics): `Zazi` and `Zazi-Modelos` (catalog sites; they read Shopify and receive `pendientes.json` from Nuevos modelos), `zazi-app` (the ZAZI app, ZAZI POS, repo `zazi-pos`: our own point of sale with its own worker and Shopify app; it has the stock count "Recuento" and is the one ZAZI platform, which this page's tools are moving into one at a time) and `Ads` (Meta ads).
+- Other ZAZI projects (siblings in `~/ClaudeCode/Zazi-pe/`, each with its own `CLAUDE.md` and handoff; handoff section 8 has the logistics): `Zazi` and `Zazi-Modelos` (catalog sites; they read Shopify and receive `pendientes.json` from Nuevos modelos), `zazi-app` (the ZAZI app, ZAZI POS, repo `zazi-app`: our own point of sale with its own worker and Shopify app; it has the stock count "Recuento" and is the one ZAZI platform, which this page's tools are moving into one at a time) and `Ads` (Meta ads).
 
 ## How Stefano works
 - He writes in English. All user-facing copy is Spanish (Peru). Code identifiers and comments are in Spanish.
